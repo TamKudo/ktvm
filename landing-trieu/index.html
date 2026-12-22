@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Triều — Thở chậm cùng biển</title>
-<meta name="claude:search" content="Trang giới thiệu tiếng Việt cho triều, một ứng dụng giả định về thở chậm và nghe tiếng biển. Cuộn trang để xem cá đuối, sứa và hải quỳ bằng hạt sáng 3D biến hình; có bài thở và tiếng sóng tổng hợp. Landing page tông xanh tím nhạt, thẻ kính mờ.">
-<meta name="description" content="Triều: trang giới thiệu một ứng dụng giả định về thở chậm và âm thanh biển.">
+<title>Vi mô — Ôn Kinh tế vi mô bằng đồ thị</title>
+<meta name="claude:search" content="Trang giới thiệu web ôn thi môn Kinh tế vi mô. Cuộn để xem đồ thị cung cầu, đường chi phí và đường giới hạn sản xuất dựng bằng hạt sáng 3D, rồi vào đọc lý thuyết, luyện tập hay thi thử.">
+<meta name="description" content="Ôn Kinh tế vi mô: 5 chương, 45 đơn vị kiến thức, 120 câu hỏi có giải thích.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
@@ -40,7 +40,7 @@
   .burger i{width:13px;height:1.5px;background:var(--ink)}
   .menu{position:absolute;z-index:6;top:66px;right:18px;background:#fffffff2;border-radius:18px;padding:8px;display:none;min-width:190px;box-shadow:0 18px 50px #0e1a3322}
   .menu.open{display:grid}
-  .menu button,.menu a{text-align:left;padding:11px 16px;border-radius:12px;font-size:14px}
+  .menu button,.menu a{display:block;text-align:left;padding:11px 16px;border-radius:12px;font-size:14px}
   .menu button:hover,.menu a:hover{background:#eef0f8}
 
   .scene{position:absolute;inset:0;pointer-events:none;visibility:hidden;transition:visibility 0s .6s}
@@ -55,16 +55,12 @@
   .glass{background:#ffffff38;border:1px solid #ffffff66;border-radius:18px;padding:16px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
   .glass h3{font-size:18px;font-weight:500;letter-spacing:-.02em;margin-bottom:6px}
   .glass p{font-size:12.5px;line-height:1.6;color:var(--muted)}
-  .media{position:relative;border-radius:18px;overflow:hidden;height:142px;display:block}
-  .media canvas{width:100%;height:100%;display:block}
-  .play{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#0e1a33d9;color:#fff;display:grid;place-items:center;font-size:11px}
-  .cap{font-size:12px;text-align:right;color:var(--muted);margin-top:-4px}
-  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
-  .row b{display:block;font-size:22px;font-weight:500;line-height:1.1}
-  .row small{font-size:11px;color:var(--muted)}
-  .row svg{width:100px;height:28px;overflow:visible;fill:none;stroke:var(--blue);stroke-width:1.6}
-  .flow{stroke-dasharray:6 3;animation:flow 2.4s linear infinite}
-  @keyframes flow{to{stroke-dashoffset:-36}}
+  .quiz b{display:block;font-size:14px;font-weight:500;line-height:1.5;margin:4px 0 10px}
+  .quiz .opts{display:flex;gap:8px}
+  .quiz .opts button{flex:1;background:#fff;border-radius:99px;height:34px;font-size:13px}
+  .quiz .opts button.ok{background:#1f7a55;color:#fff}
+  .quiz .opts button.no{background:#a63d4a;color:#fff}
+  .quiz p{margin-top:8px;min-height:2.6em}
   .stats{position:absolute;left:22px;bottom:22px;display:flex;gap:28px;padding:14px 22px}
   .stats b{display:block;font-size:21px;font-weight:500}
   .stats small{font-size:11px;color:var(--muted)}
@@ -81,8 +77,12 @@
   .tag{border:1px solid #0e1a3344;border-radius:99px;padding:5px 16px;font-size:12px;margin-bottom:22px}
   h1,h2.big{font-size:clamp(34px,min(5.1vw,8.4vh),76px);font-weight:500;line-height:1.08;letter-spacing:-.045em;white-space:nowrap}
   .r h1,.r h2.big{text-align:right}
+  .pill,.cta{justify-content:center}
   .cta{background:var(--blue);color:#fff;border-radius:99px;height:44px;padding:0 26px;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .2s,transform .2s}
   .cta:hover{background:#17396a;transform:translateY(-2px)}
+
+  #labels{position:absolute;inset:0;pointer-events:none}
+  #labels span{position:absolute;left:0;top:0;font-size:12px;font-weight:500;white-space:nowrap;background:#ffffffc4;border-radius:99px;padding:2px 9px;transition:opacity .3s;opacity:0}
 
   .hint{position:absolute;left:28px;bottom:24px;font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;transition:opacity .4s}
   .hint i{width:1.5px;height:28px;background:linear-gradient(transparent,var(--ink));animation:drip 1.8s ease-in-out infinite}
@@ -91,10 +91,10 @@
   .after{padding:110px 6vw 40px;max-width:1280px;margin:0 auto}
   .after>h2{font-size:clamp(30px,4.6vw,60px);font-weight:500;letter-spacing:-.04em;line-height:1.15;max-width:16ch}
   .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px}
-  .card{border-radius:24px;padding:28px;background:linear-gradient(140deg,#eae6f2,#cbd5e8);min-height:260px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;transition:transform .35s}
+  .card{border-radius:24px;padding:28px;background:linear-gradient(140deg,#eae6f2,#cbd5e8);min-height:260px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;display:flex;transition:transform .35s}
   .card:hover{transform:translateY(-6px)}
   .card:nth-child(2){background:linear-gradient(140deg,#d8dded,#b3c3da)}
-  .card:nth-child(3){background:linear-gradient(140deg,#1d3760,#0e1a33);color:#fff}
+  .card.dark{background:linear-gradient(140deg,#1d3760,#0e1a33);color:#fff}
   .card span{font-size:13px;opacity:.7}
   .card h3{font-size:24px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
   .card p{font-size:14px;line-height:1.65;opacity:.75}
@@ -104,15 +104,6 @@
   .end h2{font-size:clamp(34px,6vw,84px);font-weight:500;letter-spacing:-.045em;line-height:1.12;margin-bottom:30px}
   footer{margin-top:100px;border-top:1px solid #0e1a331a;padding-top:22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 
-  dialog{border:0;padding:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:linear-gradient(160deg,#27416b,#0e1a33);color:#fff}
-  dialog[open]{display:grid;place-items:center;animation:fade .4s}
-  @keyframes fade{from{opacity:0}}
-  .breath{text-align:center;display:grid;justify-items:center;gap:34px}
-  .orb{width:min(62vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#a9bfe4 45%,#4c72ab 100%);box-shadow:0 0 90px #7fa3da88;transform:scale(.55)}
-  .breath strong{font-size:30px;font-weight:400}
-  .breath small{opacity:.65;font-size:13px}
-  .close{border:1px solid #ffffff55;border-radius:99px;padding:10px 26px;color:#fff}
-
   @media (max-width:900px){.links{display:none}}
   @media (max-width:760px),(max-height:520px){
     :root{--frame:6px}
@@ -120,6 +111,7 @@
     nav{top:12px;left:18px;right:12px}
     .logo{font-size:23px}
     .side{display:none}
+    #labels span{font-size:10.5px;padding:1px 6px}
     .stats{left:12px;right:12px;bottom:auto;top:66px;justify-content:space-between;padding:10px 18px}
     .panel,.r .panel,.l .panel{left:0;right:0;flex-direction:column-reverse;align-items:stretch}
     .l .panel>svg{transform:none}
@@ -147,110 +139,100 @@
   <div class="stage">
     <div class="frame" id="frame">
       <canvas id="sea" aria-hidden="true"></canvas>
+      <div id="labels" aria-hidden="true"></div>
 
       <nav aria-label="Chính">
         <a class="logo" href="#">
-          <svg viewBox="0 0 26 26" fill="none" stroke="#0e1a33" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10c3-4 7-4 10 0s7 4 10 0"/><path d="M3 17c3-4 7-4 10 0s7 4 10 0" opacity=".45"/></svg>
-          triều
+          <svg viewBox="0 0 26 26" fill="none" stroke="#0e1a33" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 5c3 9 9 14 18 15"/><path d="M4 20c9-1 15-6 18-15" opacity=".45"/></svg>
+          vi mô
         </a>
         <div class="links">
-          <button data-go="0">Phiên thở</button>
-          <button data-go="1">Âm biển</button>
-          <button data-go="2">Chuyện ngủ</button>
+          <button data-go="0">Cung – Cầu</button>
+          <button data-go="1">Chi phí</button>
+          <button data-go="2">Giới hạn sản xuất</button>
         </div>
         <div class="right">
-          <button class="pill" data-breathe>Thử ngay</button>
+          <a class="pill" href="../index.html">Vào ôn →</a>
           <button class="pill burger" id="burger" aria-label="Mở menu" aria-expanded="false"><i></i><i></i></button>
         </div>
       </nav>
       <div class="menu" id="menu">
-        <button data-go="0">Phiên thở</button>
-        <button data-go="1">Âm biển</button>
-        <button data-go="2">Chuyện ngủ</button>
-        <a href="#more">Cách Triều hoạt động</a>
+        <a href="../index.html#theory">Lý thuyết</a>
+        <a href="../index.html#practice">Luyện tập</a>
+        <a href="../index.html#exam">Thi thử</a>
+        <a href="../index.html#cards">Flashcard</a>
+        <a href="#more">Năm chương</a>
       </div>
 
-      <!-- Cảnh 1: cá đuối -->
       <section class="scene r on">
         <div class="side">
-          <div class="in hit" style="--d:.15s">
-            <div class="media"><canvas class="water" data-hue="0"></canvas><button class="play" data-sound aria-label="Bật tiếng sóng">▶</button></div>
+          <div class="glass quiz in hit" style="--d:.15s" data-right="1" data-why="Hàng thứ cấp: thu nhập tăng thì cầu giảm, đường cầu dịch sang trái.">
+            <p>● Hỏi nhanh</p><b>Thu nhập tăng thì cầu về hàng thứ cấp sẽ…</b>
+            <div class="opts"><button>Tăng</button><button>Giảm</button></div><p aria-live="polite"></p>
           </div>
-          <p class="cap in" style="--d:.2s">Năm phút, vai thả lỏng</p>
-          <div class="glass in" style="--d:.28s"><h3>Nhịp bơi chậm</h3><p>Hít bốn nhịp, thở sáu nhịp. Đi theo đôi cánh, không cần đếm trong đầu.</p></div>
+          <div class="glass in" style="--d:.28s"><h3>Cân bằng</h3><p>Giá cao hơn E thì dư thừa, thấp hơn E thì thiếu hụt. Thị trường tự đẩy giá về lại.</p></div>
         </div>
         <div class="panel in" data-panel>
           <svg aria-hidden="true"><path/></svg>
-          <div class="act"><button class="cta" data-breathe>Thở cùng Triều →</button></div>
-          <div class="txt"><span class="tag">Tập thở</span><h1>Để ngực nhẹ đi,<br>như đang lướt.</h1></div>
+          <div class="act"><a class="cta" href="../index.html#theory">Đọc lý thuyết →</a></div>
+          <div class="txt"><span class="tag">Chương 2 · Lý thuyết</span><h1>Hiểu cung cầu,<br>hết sợ đồ thị.</h1></div>
         </div>
       </section>
-
-      <!-- Cảnh 2: sứa -->
       <section class="scene l">
         <div class="side">
-          <div class="in hit" style="--d:.15s">
-            <div class="media"><canvas class="water" data-hue="1"></canvas><button class="play" data-sound aria-label="Bật tiếng sóng">▶</button></div>
+          <div class="glass quiz in hit" style="--d:.15s" data-right="1" data-why="MC thấp hơn ATC thì kéo ATC xuống, cao hơn thì đẩy lên.">
+            <p>● Hỏi nhanh</p><b>MC cắt ATC tại điểm nào của ATC?</b>
+            <div class="opts"><button>Cao nhất</button><button>Thấp nhất</button></div><p aria-live="polite"></p>
           </div>
-          <p class="cap in" style="--d:.2s">Đeo tai nghe, nghe thử</p>
-          <div class="glass in" style="--d:.28s"><h3>Một góc yên</h3><p>Sóng được tạo ngay trên máy bạn, không lặp lại y hệt, để tai không phải đoán đoạn tiếp theo.</p></div>
+          <div class="glass in" style="--d:.28s"><h3>Ba đường chi phí</h3><p>AVC luôn nằm dưới ATC. Khoảng cách giữa chúng là AFC, càng sản xuất nhiều càng hẹp.</p></div>
         </div>
         <div class="panel in" data-panel>
           <svg aria-hidden="true"><path/></svg>
-          <div class="act"><button class="cta" data-sound data-label>Nghe tiếng sóng</button></div>
-          <div class="txt"><span class="tag">Âm thanh biển</span><h2 class="big">Vặn nhỏ ồn ào,<br>mở to đại dương.</h2></div>
+          <div class="act"><a class="cta" href="../index.html#practice">Luyện tập →</a></div>
+          <div class="txt"><span class="tag">Chương 4 · Luyện tập</span><h2 class="big">Làm sai ngay,<br>hiểu ra liền.</h2></div>
         </div>
       </section>
-
-      <!-- Cảnh 3: hải quỳ -->
       <section class="scene r">
         <div class="side">
-          <div class="glass in" style="--d:.15s">
-            <p>● Nhịp tối nay</p>
-            <div class="row"><div><b>6</b><small>hơi thở / phút</small></div><svg viewBox="0 0 100 28" aria-hidden="true"><path class="flow" d="M0 14C12-4 28-4 40 14S68 32 80 14s14-12 20-8"/></svg></div>
-            <div class="row"><div><b>10</b><small>con sóng / phút</small></div><svg viewBox="0 0 100 28" aria-hidden="true"><path class="flow" d="M0 14q8-12 16 0t16 0 16 0 16 0 16 0 16 0"/></svg></div>
+          <div class="glass quiz in hit" style="--d:.15s" data-right="0" data-why="Với nguồn lực và công nghệ hiện có thì chưa sản xuất được tới đó.">
+            <p>● Hỏi nhanh</p><b>Điểm nằm ngoài đường PPF thì…</b>
+            <div class="opts"><button>Chưa đạt được</button><button>Lãng phí</button></div><p aria-live="polite"></p>
           </div>
-          <div class="glass in" style="--d:.25s"><h3>Đêm mềm hơn</h3><p>Những câu chuyện ngắn đọc chậm dần, nhỏ dần, rồi tắt khi bạn đã ngủ.</p></div>
+          <div class="glass in" style="--d:.28s"><h3>Đánh đổi</h3><p>Đi dọc đường PPF: muốn thêm hàng X phải bớt hàng Y. Phần bị bớt là chi phí cơ hội.</p></div>
         </div>
         <div class="stats glass in" style="--d:.3s">
-          <div><b>5 phút</b><small>một phiên</small></div>
-          <div><b>4–6</b><small>nhịp hít – thở</small></div>
-          <div><b>0</b><small>quảng cáo</small></div>
+          <div><b>5</b><small>chương</small></div>
+          <div><b>45</b><small>đơn vị kiến thức</small></div>
+          <div><b>120</b><small>câu hỏi</small></div>
         </div>
         <div class="panel in" data-panel>
           <svg aria-hidden="true"><path/></svg>
-          <div class="act"><button class="cta" data-breathe>Chuẩn bị ngủ →</button></div>
-          <div class="txt"><span class="tag">Trước khi ngủ</span><h2 class="big">Khép ngày lại,<br>theo con nước.</h2></div>
+          <div class="act"><a class="cta" href="../index.html#exam">Thi thử →</a></div>
+          <div class="txt"><span class="tag">Chương 1 · Thi thử</span><h2 class="big">Thi thử trước,<br>vào phòng nhẹ.</h2></div>
         </div>
       </section>
-
-      <div class="hint" id="hint"><i></i>Cuộn để lặn sâu hơn</div>
+      <div class="hint" id="hint"><i></i>Cuộn để xem đồ thị tiếp theo</div>
     </div>
   </div>
 </div>
 
 <section class="after" id="more">
-  <h2 class="reveal">Không mục tiêu, không chuỗi ngày. Chỉ là thở.</h2>
+  <h2 class="reveal">Năm chương, một chỗ ôn.</h2>
   <div class="cards">
-    <article class="card reveal"><span>01 — Chọn</span><div><h3>Một con vật bạn đồng hành</h3><p>Cá đuối cho lúc căng thẳng, sứa cho lúc cần tập trung, hải quỳ cho giờ đi ngủ.</p></div></article>
-    <article class="card reveal"><span>02 — Theo</span><div><h3>Nhịp của nó, không phải đồng hồ</h3><p>Vòng sáng nở ra thì hít vào, thu lại thì thở ra. Mắt có chỗ đậu, đầu bớt chạy.</p></div></article>
-    <article class="card reveal"><span>03 — Dừng</span><div><h3>Bất cứ lúc nào bạn muốn</h3><p>Không điểm số, không nhắc nhở dồn dập. Đóng lại là xong.</p></div></article>
+    <a class="card reveal" href="../index.html#theory"><span>Chương 1</span><div><h3>Tổng quan về Kinh tế học</h3><p>8 đơn vị kiến thức →</p></div></a>
+    <a class="card reveal" href="../index.html#theory"><span>Chương 2</span><div><h3>Cung – Cầu và chính sách của Chính phủ</h3><p>11 đơn vị kiến thức →</p></div></a>
+    <a class="card reveal" href="../index.html#theory"><span>Chương 3</span><div><h3>Thị trường và phúc lợi</h3><p>8 đơn vị kiến thức →</p></div></a>
+    <a class="card reveal" href="../index.html#theory"><span>Chương 4</span><div><h3>Hành vi của hãng và cấu trúc thị trường</h3><p>12 đơn vị kiến thức →</p></div></a>
+    <a class="card reveal" href="../index.html#theory"><span>Chương 5</span><div><h3>Thất bại của thị trường</h3><p>6 đơn vị kiến thức →</p></div></a>
+    <a class="card dark reveal" href="../index.html#cards"><span>Ghi nhớ</span><div><h3>Flashcard và sổ câu sai</h3><p>Câu sai chỉ rời sổ khi bạn làm đúng 2 lần liên tiếp →</p></div></a>
   </div>
   <div class="end reveal">
-    <h2>Con sóng tiếp theo<br>đang tới.</h2>
-    <button class="cta" data-breathe>Thở một phút ngay</button>
+    <h2>Mở bài ra,<br>làm câu đầu tiên.</h2>
+    <a class="cta" href="../index.html">Vào ôn ngay</a>
   </div>
-  <footer><span>© 2026 triều</span><span>Thương hiệu giả định — trang giới thiệu làm để trình diễn thiết kế.</span></footer>
+  <footer><span>vi mô · trang ôn tập môn Kinh tế vi mô</span><span><a href="../index.html#arena">Đấu trường dễ nhầm</a> · <a href="../index.html#cram">Ôn cấp tốc</a></span></footer>
 </section>
 </main>
-
-<dialog id="dlg" aria-label="Bài thở">
-  <div class="breath">
-    <div class="orb" id="orb"></div>
-    <div aria-live="polite"><strong id="phase">Hít vào</strong><br><small>Hít 4 giây · thở 6 giây</small></div>
-    <button class="close" id="close">Kết thúc</button>
-  </div>
-</dialog>
 
 <script>
 (() => {
@@ -291,71 +273,59 @@ const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
 const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
 const TAU = Math.PI * 2;
 
-/* mỗi hàm trả về [x, y, z, s (độ xa gốc — dùng cho chuyển động), sáng] */
-function manta() {
+/* mỗi hàm trả về [x, y, z, loại chuyển động, sáng] */
+const line = (x0, y0, x1, y1, b, w = .014, depth = .05) => {
+  const s = Math.random();
+  return [x0 + (x1 - x0) * s + gauss() * w, y0 + (y1 - y0) * s + gauss() * w, rnd(-depth, depth), 0, b];
+};
+const ball = (x, y, r = .075) => {
+  const u = rnd(-1, 1), a = rnd(0, TAU), k = Math.sqrt(1 - u * u), R = r * (Math.random() < .7 ? 1 : Math.random());
+  return [x + R * k * Math.cos(a), y + R * u, R * k * Math.sin(a), 1, Math.random() < .5 ? rnd(.85, 1) : rnd(.1, .4)];
+};
+function axes() {
   const k = Math.random();
-  if (k < .07) {                                   // đuôi
-    const s = Math.random();
-    return [gauss() * .02 * (1 - s), gauss() * .02, -.45 - s * 1.15, s, .25 + rnd() * .3];
-  }
-  if (k < .12) {                                   // hai vây đầu
-    const s = Math.random(), side = Math.random() < .5 ? -1 : 1;
-    return [side * (.17 + s * .03 - s * s * .07) + gauss() * .035 * (1 - s * .6), gauss() * .03, .42 + s * .28, 0, .45 + s * .55];
-  }
-  const u = (Math.random() < .5 ? -1 : 1) * Math.pow(Math.random(), 1.15), a = Math.abs(u);
-  const c = .98 * Math.pow(1 - a, 1.25) + .06;
-  let v = rnd(-1, 1), edge = Math.random() < .2;
-  if (edge) v = (v < 0 ? -1 : 1) * (1 - Math.abs(gauss()) * .07);
-  const z = -.5 * Math.pow(a, 1.7) + v * c * .5 + .03;
-  const th = .2 * Math.pow(1 - a, 2.2) * (1 - v * v) + .008;
-  const y = (Math.random() < .72 ? th : -th * .6) + gauss() * .012;
-  const rib = Math.pow(Math.abs(Math.sin(a * 17 + v * 1.6)), 10);
-  const bright = edge ? rnd(.7, 1) : clamp(a * .35 + rib * .55 + rnd(-.08, .2), 0, 1);
-  return [u * 1.6, y, z, 0, bright];
+  if (k < .42) return line(-1, -.8, -1, .9, .05, .009, .012);
+  if (k < .88) return line(-1, -.8, 1.15, -.8, .05, .009, .012);
+  const s = rnd(0, .09), m = Math.random() < .5 ? -1 : 1;
+  return Math.random() < .5 ? [-1 + m * s * .5, .9 - s, 0, 0, .05] : [1.15 - s, -.8 + m * s * .5, 0, 0, .05];
 }
-
-function jelly() {
+const dash = (x0, y0, x1, y1) => {
+  const s = (Math.floor(rnd(0, 12)) + rnd(0, .5)) / 12;
+  return [x0 + (x1 - x0) * s, y0 + (y1 - y0) * s, 0, 0, .25];
+};
+const slope = .765, E = .05;
+function market() {
   const k = Math.random();
-  if (k < .55) {                                   // chuông
-    const rim = k < .09, rib = !rim && k < .2;
-    let th = rnd(0, TAU);
-    if (rib) th = Math.floor(rnd(0, 16)) / 16 * TAU + gauss() * .025;
-    const ph = rim ? 1.5 + gauss() * .05 : Math.acos(1 - Math.random() * .95);
-    const sc = 1 + .045 * Math.sin(th * 16) * Math.pow(Math.sin(Math.min(ph, 1.57)), 6);
-    const R = .82 * Math.sin(ph) * sc;
-    const y = .34 + .66 * Math.cos(ph) + gauss() * .01;
-    return [R * Math.cos(th), y, R * Math.sin(th), 0, rim ? rnd(.75, 1) : rib ? rnd(.55, .9) : rnd(0, .35) + (ph < .6 ? .2 : 0)];
-  }
-  if (k < .77) {                                   // tay miệng xếp nếp
-    const arm = Math.floor(rnd(0, 4)), s = Math.random(), a = arm / 4 * TAU + .4;
-    const w = gauss() * (.2 * (1 - s * .75));
-    const fold = Math.sin(s * 22 + arm) * .07;
-    const R = .08 + s * .16 + fold * .5;
-    return [Math.cos(a) * R - Math.sin(a) * w, .42 - s * 1.45, Math.sin(a) * R + Math.cos(a) * w + fold, s, Math.abs(w) > .09 ? rnd(.6, 1) : rnd(.1, .55)];
-  }
-  const t = Math.floor(rnd(0, 26)), a = t / 26 * TAU, s = Math.random();
-  const R = .8 - s * .25 + Math.sin(s * 9 + t) * .04;
-  return [Math.cos(a) * R + gauss() * .008, .36 - s * (1.2 + (t * 7 % 5) * .13), Math.sin(a) * R + gauss() * .008, s, rnd(.2, .9)];
+  if (k < .12) return axes();
+  if (k < .34) return line(-.85, E + .85 * slope, .85, E - .85 * slope, rnd(0, .25), .018, .14);
+  if (k < .56) return line(-.85, E - .85 * slope, .85, E + .85 * slope, rnd(.3, .55), .018, .14);
+  if (k < .64) return ball(0, E, .095);
+  if (k < .70) return Math.random() < .5 ? dash(-1, E, 0, E) : dash(0, -.8, 0, E);
+  const x = -Math.sqrt(Math.random()), h = -x * slope * Math.random(), up = Math.random() < .5;
+  return [x * .97, up ? E + h : E - h, rnd(-.04, .04), 2, up ? rnd(.7, 1) : rnd(.4, .62)];
 }
-
-function anemone() {
+const avc = q => q * q - 2 * q + 2, atc = q => avc(q) + .5 / q, mc = q => 3 * q * q - 4 * q + 2;
+const CX = q => -1 + q * 1.1, CY = c => -.8 + c * .5;
+function costs() {
   const k = Math.random();
-  if (k < .16) {                                   // thân
-    const h = Math.random(), th = rnd(0, TAU);
-    const R = .34 + .14 * Math.pow(Math.abs(h - .45) * 2, 2) + gauss() * .012;
-    const stripe = Math.pow(Math.abs(Math.sin(th * 11)), 8);
-    return [Math.cos(th) * R, -1.05 + h * .72, Math.sin(th) * R, 0, stripe * .6 + rnd(0, .2)];
-  }
-  const M = 120, i = Math.floor(rnd(0, M)), q = (i + .5) / M;
-  const az = i * 2.39996, el = .12 + Math.sqrt(q) * 1.45;
-  const L = .78 + ((i * 37) % 17) / 17 * .42, tip = Math.random() < .12;
-  const s = tip ? rnd(.95, 1) : Math.random();
-  const th = (tip ? .035 : .028 * (1 - s * .45));
-  const base = Math.sqrt(q) * .42;
-  const x = Math.cos(az) * (base + Math.sin(el) * L * s);
-  const z = Math.sin(az) * (base + Math.sin(el) * L * s);
-  const y = -.36 + Math.cos(el) * L * s - Math.pow(s, 2.4) * .34 * Math.sin(el) + Math.sin(s * 3.1) * .1;
-  return [x + gauss() * th, y + gauss() * th, z + gauss() * th, s, tip ? rnd(.85, 1) : s * .55 + rnd(0, .2)];
+  if (k < .13) return axes();
+  if (k < .19) return ball(CX(1), CY(1));
+  if (k < .25) return ball(CX(1.165), CY(atc(1.165)));
+  const [f, a, b, shade] = k < .52 ? [mc, .12, 1.55, .05] : k < .77 ? [atc, .3, 1.75, .38] : [avc, .2, 1.7, .72];
+  const q = rnd(a, b);
+  return [CX(q) + gauss() * .016, CY(f(q)) + gauss() * .016, rnd(-.09, .09), 0, shade + rnd(-.05, .12)];
+}
+const PX = (a, m = 1) => -1 + 1.9 * m * Math.cos(a), PY = (a, m = 1) => -.8 + 1.45 * m * Math.sin(a);
+function ppf() {
+  const k = Math.random();
+  if (k < .14) return axes();
+  if (k < .46) { const a = rnd(0, Math.PI / 2); return [PX(a) + gauss() * .018, PY(a) + gauss() * .018, rnd(-.16, .16), 0, rnd(0, .4)]; }
+  if (k < .55) { const a = (Math.floor(rnd(0, 26)) + rnd(0, .5)) / 26 * Math.PI / 2; return [PX(a, 1.14), PY(a, 1.14), rnd(-.03, .03), 0, rnd(.45, .7)]; }
+  if (k < .61) return ball(PX(.87), PY(.87));
+  if (k < .67) return ball(-.35, -.25);
+  if (k < .73) return ball(.65, .55);
+  const a = rnd(0, Math.PI / 2), r = Math.sqrt(Math.random()) * .96;
+  return [PX(a, r), PY(a, r), rnd(-.04, .04), 2, rnd(.65, 1)];
 }
 
 let prog, uni = {};
@@ -365,42 +335,20 @@ if (gl) {
   attribute vec4 a0, a1, a2;
   attribute vec3 br;
   attribute vec4 seed;
-  uniform float uT, uScene, uIntro, uScale0, uScale1, uScale2, uDpr;
-  uniform vec2 uRes, uC0, uC1, uC2, uLook, uMouse;
+  uniform float uT, uScene, uIntro, uScale0, uScale1, uScale2, uDpr, uYaw, uPitch;
+  uniform vec2 uRes, uC0, uC1, uC2, uMouse;
   varying float vB, vA;
 
   mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0., 0.,c,-s, 0.,s,c);}
   mat3 ry(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s, 0.,1.,0., s,0.,c);}
   mat3 rz(float a){float c=cos(a),s=sin(a);return mat3(c,s,0., -s,c,0., 0.,0.,1.);}
 
-  vec3 shape0(){
-    vec3 p=a0.xyz; float a=abs(p.x);
-    p.y += sin(uT*1.5 - a*1.5 + p.z*.8) * pow(a,1.5) * .2;
-    p.x *= 1.0 - .03*sin(uT*1.5-1.0)*a;
-    p.x += sin(uT*2.0 - a0.w*4.0) * a0.w * .14;
-    p = rz(-.38) * (ry(uLook.x*.5 + sin(uT*.23)*.18) * (rx(1.02 + uLook.y*.3) * p));
-    p.y += sin(uT*1.5+1.6)*.05;
-    return p;
-  }
-  vec3 shape1(){
-    vec3 p=a1.xyz; float s=a1.w;
-    float pulse = sin(uT*1.7 - s*3.5);
-    p.xz *= 1.0 + .09*pulse*(1.0-s*.6);
-    p.y -= .045*pulse*step(s,.001)*length(p.xz);
-    p.x += sin(uT*1.3 - s*5.0 + p.z*3.0)*s*.14;
-    p.z += cos(uT*1.1 - s*4.0 + p.x*3.0)*s*.10;
-    p = rz(.14) * (ry(uT*.12 + uLook.x*.6) * (rx(.22 + uLook.y*.25) * p));
-    p.y += sin(uT*.85)*.07 + .12;
-    return p;
-  }
-  vec3 shape2(){
-    vec3 p=a2.xyz; float s=a2.w; float b=pow(s,1.6);
-    p.x += sin(uT*1.2 + p.y*2.0 + p.z*2.5)*b*.13;
-    p.z += cos(uT*.95 + p.x*2.5)*b*.11;
-    p.y += sin(uT*1.6 + seed.x*6.28)*b*.025;
-    p = ry(uT*.08 + uLook.x*.6) * (rx(.34 + uLook.y*.25) * p);
-    p.y += .16;
-    return p;
+  vec3 chart(vec4 a){
+    vec3 p=a.xyz;
+    if(a.w > 1.5) p.z += sin(uT*1.2 + p.x*5.0 + p.y*4.0)*.05;
+    else if(a.w > .5) p.xy += (seed.yz-.5)*.02*sin(uT*3.0);
+    else p.z *= 1.0 + .25*sin(uT*1.4 + p.x*3.0);
+    return ry(uYaw) * (rx(uPitch) * p);
   }
 
   void main(){
@@ -408,8 +356,8 @@ if (gl) {
     float seg = step(1.0, f);
     float t = f - seg;
     float k = smoothstep(0.,1., clamp((t - seed.x*.3)/.7, 0., 1.));
-    vec3 A = seg < .5 ? shape0() : shape1();
-    vec3 B = seg < .5 ? shape1() : shape2();
+    vec3 A = chart(seg < .5 ? a0 : a1);
+    vec3 B = chart(seg < .5 ? a1 : a2);
     vec3 p = mix(A,B,k);
     float bA = seg < .5 ? br.x : br.y, bB = seg < .5 ? br.y : br.z;
     vec2 c = mix(seg<.5?uC0:uC1, seg<.5?uC1:uC2, k);
@@ -418,8 +366,8 @@ if (gl) {
     vec3 dir = seed.yzw*2.0 - 1.0;
     float burst = sin(k*3.14159);
     p += dir * burst * (.55 + .25*sin(uT+seed.x*9.));
-    p += .03*dir*sin(uT*.7 + seed.x*20.);
-    float loose = step(.965, seed.y);              /* bụi trôi quanh thân */
+    p += .012*dir*sin(uT*.7 + seed.x*20.);
+    float loose = step(.975, seed.y);              /* bụi trôi quanh thân */
     p += loose * dir * (.18 + .14*sin(uT*.4+seed.x*30.));
     p += (1.0-uIntro) * dir * (1.2 + seed.x*1.4);
 
@@ -432,7 +380,7 @@ if (gl) {
     float depth = clamp(p.z*.5+.5, 0., 1.);
     vB = mix(bA,bB,k);
     vA = (.65 + .35*depth) * (1.0 - loose*.35) * smoothstep(0.,.6,uIntro);
-    gl_PointSize = uDpr * persp * (1.6 + seed.w*1.7 + step(.992,seed.z)*2.0) * clamp(S/240., .75, 1.4);
+    gl_PointSize = uDpr * persp * (1.4 + seed.w*1.5 + step(.992,seed.z)*1.6) * clamp(S/240., .75, 1.4);
   }`;
   const fs = `
   precision mediump float;
@@ -459,7 +407,7 @@ if (gl) {
 
   const A = [new Float32Array(N * 4), new Float32Array(N * 4), new Float32Array(N * 4)];
   const br = new Float32Array(N * 3), seed = new Float32Array(N * 4);
-  [manta, jelly, anemone].forEach((gen, j) => {
+  [market, costs, ppf].forEach((gen, j) => {
     for (let i = 0; i < N; i++) {
       const [x, y, z, s, b] = gen();
       A[j].set([x, y, z, s], i * 4);
@@ -476,7 +424,7 @@ if (gl) {
   };
   A.forEach((d, j) => attr('a' + j, d, 4));
   attr('br', br, 3); attr('seed', seed, 4);
-  ['uT','uScene','uIntro','uScale0','uScale1','uScale2','uDpr','uRes','uC0','uC1','uC2','uLook','uMouse']
+  ['uT','uScene','uIntro','uScale0','uScale1','uScale2','uDpr','uRes','uC0','uC1','uC2','uYaw','uPitch','uMouse']
     .forEach(n => uni[n] = gl.getUniformLocation(prog, n));
   gl.enable(gl.BLEND);
   gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
@@ -490,14 +438,13 @@ function layout() {
   gl.viewport(0, 0, canvas.width, canvas.height);
   gl.uniform2f(uni.uRes, W, H);
   gl.uniform1f(uni.uDpr, dpr);
-  let pos;
   if (small()) {
     /* đặt sinh vật vào khoảng trống giữa thanh menu và khối chữ */
     pos = scenes.map((s, i) => {
       const top = i === 2 ? 130 : 66;
       const bottom = H - $('[data-panel]', s).offsetHeight + 20;
       const free = Math.max(120, bottom - top);
-      return [W / 2, top + free / 2, Math.min(W / [3.45, 2.35, 2.75][i], free / [2.2, 2.4, 2.1][i])];
+      return [W / 2 - 4, top + free / 2, Math.min(W / 2.75, free / 2.15)];
     });
   } else {
     const wide = Math.min(W - 300, W * .72);       // chừa cột thẻ bên
@@ -509,6 +456,31 @@ function layout() {
     ];
   }
   pos.forEach(([x, y, s], i) => { gl.uniform2f(uni['uC' + i], x, y); gl.uniform1f(uni['uScale' + i], s); });
+}
+
+/* ---------- Nhãn đồ thị: chiếu cùng phép biến đổi với shader ---------- */
+let pos = [];
+const LABELS = [
+  [[-1, 1.02, 'P'], [1.27, -.8, 'Q'], [.86, E - .86 * slope - .08, 'Cầu (D)'], [.86, E + .86 * slope + .08, 'Cung (S)'], [.28, E, 'E · cân bằng'], [-.72, .27, 'CS'], [-.72, -.17, 'PS']],
+  [[-1, 1.02, 'Chi phí'], [1.27, -.8, 'Q'], [CX(1.55), CY(mc(1.55)) + .1, 'MC'], [CX(1.75) + .12, CY(atc(1.75)) + .05, 'ATC'], [CX(1.7) + .14, CY(avc(1.7)) - .08, 'AVC']],
+  [[-1, 1.02, 'Hàng Y'], [1.2, -.93, 'Hàng X'], [PX(.87) + .3, PY(.87) + .04, 'A · hiệu quả'], [-.35, -.43, 'B · lãng phí'], [.65, .73, 'C · chưa đạt được']]
+].map((list, i) => list.map(([x, y, text]) => {
+  const el = document.createElement('span');
+  el.textContent = text; $('#labels').append(el);
+  return { el, x, y, i };
+})).flat();
+function placeLabels(yaw, pitch, ready) {
+  for (const { el, x, y, i } of LABELS) {
+    if (!pos[i]) return;
+    const show = ready && Math.abs(current - i) < .1;
+    el.style.opacity = show ? 1 : 0;
+    if (!show) continue;
+    const y1 = Math.cos(pitch) * y, z1 = -Math.sin(pitch) * y;
+    const x2 = Math.cos(yaw) * x + Math.sin(yaw) * z1, z2 = -Math.sin(yaw) * x + Math.cos(yaw) * z1;
+    const [cx, cy, S] = pos[i], k = S * 4 / (4 - z2), W = frame.clientWidth, half = el.offsetWidth / 2;
+    const px = clamp(cx + x2 * k, half + 6, W - half - 6);
+    el.style.transform = `translate(${px}px,${cy - y1 * k}px) translate(-50%,-50%)`;
+  }
 }
 
 /* ---------- Cuộn → cảnh ---------- */
@@ -551,76 +523,15 @@ frame.addEventListener('pointerleave', leave);
 frame.addEventListener('pointercancel', leave);
 frame.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
 
-/* ---------- Ảnh mặt nước tự vẽ ---------- */
-const waters = $$('.water').map(c => ({ c, x: c.getContext('2d'), hue: +c.dataset.hue }));
-function drawWater({ c, x, hue }, t) {
-  const W = c.width = 512, H = c.height = 284;
-  const g = x.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, hue ? '#1b2b52' : '#f1d9dd');
-  g.addColorStop(.45, hue ? '#4b6597' : '#a9bbda');
-  g.addColorStop(1, '#10294f');
-  x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.fillStyle = hue ? '#eef2ff' : '#fff6ee';
-  x.beginPath(); x.arc(hue ? 120 : 360, 62, hue ? 24 : 34, 0, TAU); x.fill();
-  for (let i = 0; i < 9; i++) {
-    const y = 122 + i * i * 2.2 + i * 4;
-    x.beginPath(); x.moveTo(0, H);
-    for (let px = 0; px <= W; px += 8)
-      x.lineTo(px, y + Math.sin(px * (.035 - i * .0025) + t * (.6 + i * .12) + i * 2) * (2 + i * 1.4));
-    x.lineTo(W, H);
-    x.fillStyle = `rgba(${18 + (8 - i) * 9},${44 + (8 - i) * 12},${86 + (8 - i) * 14},.78)`;
-    x.fill();
-    x.strokeStyle = 'rgba(255,255,255,.22)'; x.stroke();
-  }
-}
-
-/* ---------- Tiếng sóng tổng hợp ---------- */
-let audio, master, playing = false;
-function makeSea() {
-  audio = new (window.AudioContext || window.webkitAudioContext)();
-  const len = audio.sampleRate * 6, buf = audio.createBuffer(1, len, audio.sampleRate);
-  const d = buf.getChannelData(0);
-  let last = 0;
-  for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }
-  master = audio.createGain(); master.gain.value = 0; master.connect(audio.destination);
-  [[420, .09, .5], [1100, .13, .22]].forEach(([freq, rate, vol]) => {
-    const src = audio.createBufferSource(); src.buffer = buf; src.loop = true;
-    const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = freq;
-    const g = audio.createGain(); g.gain.value = vol;
-    const lfo = audio.createOscillator(); lfo.frequency.value = rate;
-    const depth = audio.createGain(); depth.gain.value = vol * .8;
-    const sweep = audio.createGain(); sweep.gain.value = freq * .6;
-    lfo.connect(depth).connect(g.gain); lfo.connect(sweep).connect(lp.frequency);
-    src.connect(lp).connect(g).connect(master);
-    src.start(0, Math.random() * 6); lfo.start();
+/* ---------- Câu hỏi nhanh ---------- */
+$$('.quiz').forEach(q => {
+  const btns = $$('.opts button', q), note = $('p[aria-live]', q);
+  btns.forEach((b, i) => b.onclick = () => {
+    const right = +q.dataset.right;
+    btns.forEach((x, j) => x.className = j === right ? 'ok' : j === i ? 'no' : '');
+    note.textContent = (i === right ? 'Đúng. ' : 'Chưa đúng. ') + q.dataset.why;
   });
-}
-function toggleSound() {
-  if (!audio) makeSea();
-  playing = !playing;
-  audio.resume();
-  master.gain.setTargetAtTime(playing ? .9 : 0, audio.currentTime, .4);
-  $$('[data-sound]').forEach(b => {
-    if ('label' in b.dataset) b.textContent = playing ? 'Tắt tiếng sóng' : 'Nghe tiếng sóng';
-    else { b.textContent = playing ? '❚❚' : '▶'; b.setAttribute('aria-label', playing ? 'Tắt tiếng sóng' : 'Bật tiếng sóng'); }
-  });
-  drawPanels();
-}
-$$('[data-sound]').forEach(b => b.onclick = toggleSound);
-
-/* ---------- Bài thở ---------- */
-const dlg = $('#dlg'), orb = $('#orb'), phase = $('#phase');
-let timer, anim;
-function breathe(inhale) {
-  phase.textContent = inhale ? 'Hít vào' : 'Thở ra';
-  const ms = inhale ? 4000 : 6000;
-  anim = orb.animate([{ transform: `scale(${inhale ? .55 : 1})` }, { transform: `scale(${inhale ? 1 : .55})` }],
-    { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
-  timer = setTimeout(() => breathe(!inhale), ms);
-}
-$$('[data-breathe]').forEach(b => b.onclick = () => { closeMenu(); dlg.showModal(); breathe(true); });
-$('#close').onclick = () => dlg.close();
-dlg.addEventListener('close', () => { clearTimeout(timer); anim && anim.cancel(); });
+});
 
 /* ---------- Hiện dần khi cuộn ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => {
@@ -640,16 +551,18 @@ function loop(now) {
   const el = (now - t0) / 1000, t = still ? 0 : el;
   current += (target - current) * (still ? 1 : 1 - Math.exp(-dt * 5));
   look.x += (look.tx - look.x) * .05; look.y += (look.ty - look.y) * .05;
+  const yaw = Math.sin(t * .35) * .14 + look.x * .4, pitch = look.y * .22;
+  placeLabels(yaw, pitch, still || el > 1.4);
   if (gl) {
     gl.clear(gl.COLOR_BUFFER_BIT);
     gl.uniform1f(uni.uT, t);
     gl.uniform1f(uni.uScene, current);
     gl.uniform1f(uni.uIntro, still ? 1 : 1 - Math.pow(1 - clamp(el / 2.4, 0, 1), 3));
-    gl.uniform2f(uni.uLook, look.x, look.y);
+    gl.uniform1f(uni.uYaw, yaw);
+    gl.uniform1f(uni.uPitch, pitch);
     gl.uniform2f(uni.uMouse, mouse.x, mouse.y);
     gl.drawArrays(gl.POINTS, 0, N);
   }
-  if (!small()) waters.forEach(w => drawWater(w, t));
 }
 
 addEventListener('resize', () => { layout(); onScroll(); });
