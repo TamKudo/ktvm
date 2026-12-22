@@ -1,0 +1,661 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Triều — Thở chậm cùng biển</title>
+<meta name="claude:search" content="Trang giới thiệu tiếng Việt cho triều, một ứng dụng giả định về thở chậm và nghe tiếng biển. Cuộn trang để xem cá đuối, sứa và hải quỳ bằng hạt sáng 3D biến hình; có bài thở và tiếng sóng tổng hợp. Landing page tông xanh tím nhạt, thẻ kính mờ.">
+<meta name="description" content="Triều: trang giới thiệu một ứng dụng giả định về thở chậm và âm thanh biển.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{--ink:#0e1a33;--muted:#4b5876;--blue:#24508a;--paper:#fff;--frame:10px}
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  body{background:var(--paper);color:var(--ink);font-family:"Be Vietnam Pro",system-ui,-apple-system,"Segoe UI",sans-serif;-webkit-font-smoothing:antialiased;overflow-x:hidden}
+  button,a{font:inherit;color:inherit}
+  button{border:0;background:none;cursor:pointer}
+  a{text-decoration:none}
+  :focus-visible{outline:2px solid var(--blue);outline-offset:3px}
+
+  .track{height:340vh;position:relative}
+  .stage{position:sticky;top:0;height:100vh;height:100svh;padding:var(--frame)}
+  .frame{position:relative;width:100%;height:100%;border-radius:26px;overflow:hidden;
+    background:radial-gradient(120% 90% at 0% 0%,#ece2ee 0%,transparent 60%),linear-gradient(115deg,#dcd8e8 0%,#bcc4de 48%,#98aecb 100%)}
+  #sea{position:absolute;inset:0;width:100%;height:100%;display:block}
+
+  nav{position:absolute;z-index:5;top:18px;left:28px;right:18px;display:flex;align-items:center;justify-content:space-between}
+  .logo{font-size:27px;font-weight:600;letter-spacing:-.04em;display:flex;align-items:center;gap:8px}
+  .logo svg{width:26px;height:26px}
+  .links{position:absolute;left:50%;transform:translateX(-50%);display:flex;gap:34px;font-size:14px}
+  .links button{opacity:.8;transition:opacity .2s;padding:6px 0;position:relative}
+  .links button::after{content:"";position:absolute;left:0;right:0;bottom:0;height:1.5px;background:var(--ink);transform:scaleX(0);transition:transform .3s}
+  .links button.cur{opacity:1}
+  .links button.cur::after,.links button:hover::after{transform:scaleX(1)}
+  .right{display:flex;gap:10px;align-items:center}
+  .pill{background:#fff;border-radius:99px;height:38px;padding:0 20px;font-size:14px;display:inline-flex;align-items:center;transition:transform .2s,box-shadow .2s}
+  .pill:hover{transform:translateY(-1px);box-shadow:0 8px 20px #24508a33}
+  .burger{width:38px;padding:0;justify-content:center;flex-direction:column;gap:4px}
+  .burger i{width:13px;height:1.5px;background:var(--ink)}
+  .menu{position:absolute;z-index:6;top:66px;right:18px;background:#fffffff2;border-radius:18px;padding:8px;display:none;min-width:190px;box-shadow:0 18px 50px #0e1a3322}
+  .menu.open{display:grid}
+  .menu button,.menu a{text-align:left;padding:11px 16px;border-radius:12px;font-size:14px}
+  .menu button:hover,.menu a:hover{background:#eef0f8}
+
+  .scene{position:absolute;inset:0;pointer-events:none;visibility:hidden;transition:visibility 0s .6s}
+  .scene.on{visibility:visible;transition:visibility 0s}
+  .scene .in{opacity:0;transform:translateY(26px);transition:opacity .45s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+  .scene.on .in{opacity:1;transform:none;transition-delay:var(--d,0s)}
+  .scene .in button,.scene .in.hit{pointer-events:auto}
+
+  .side{position:absolute;top:80px;width:256px;display:grid;gap:12px}
+  .r .side{right:22px}
+  .l .side{left:22px}
+  .glass{background:#ffffff38;border:1px solid #ffffff66;border-radius:18px;padding:16px 18px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+  .glass h3{font-size:18px;font-weight:500;letter-spacing:-.02em;margin-bottom:6px}
+  .glass p{font-size:12.5px;line-height:1.6;color:var(--muted)}
+  .media{position:relative;border-radius:18px;overflow:hidden;height:142px;display:block}
+  .media canvas{width:100%;height:100%;display:block}
+  .play{position:absolute;right:10px;top:10px;width:34px;height:34px;border-radius:50%;background:#0e1a33d9;color:#fff;display:grid;place-items:center;font-size:11px}
+  .cap{font-size:12px;text-align:right;color:var(--muted);margin-top:-4px}
+  .row{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:8px}
+  .row b{display:block;font-size:22px;font-weight:500;line-height:1.1}
+  .row small{font-size:11px;color:var(--muted)}
+  .row svg{width:100px;height:28px;overflow:visible;fill:none;stroke:var(--blue);stroke-width:1.6}
+  .flow{stroke-dasharray:6 3;animation:flow 2.4s linear infinite}
+  @keyframes flow{to{stroke-dashoffset:-36}}
+  .stats{position:absolute;left:22px;bottom:22px;display:flex;gap:28px;padding:14px 22px}
+  .stats b{display:block;font-size:21px;font-weight:500}
+  .stats small{font-size:11px;color:var(--muted)}
+
+  /* khối trắng bậc thang chứa tiêu đề */
+  .panel{position:absolute;bottom:0;display:flex;align-items:flex-end;isolation:isolate}
+  .r .panel{right:0}
+  .l .panel{left:0;flex-direction:row-reverse}
+  .panel>svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible;fill:var(--paper);z-index:-1}
+  .l .panel>svg{transform:scaleX(-1)}
+  .panel .act{padding:0 20px 20px;flex:none}
+  .panel .txt{padding:0 30px 16px;display:flex;flex-direction:column;align-items:flex-end}
+  .l .panel .txt{align-items:flex-start}
+  .tag{border:1px solid #0e1a3344;border-radius:99px;padding:5px 16px;font-size:12px;margin-bottom:22px}
+  h1,h2.big{font-size:clamp(34px,min(5.1vw,8.4vh),76px);font-weight:500;line-height:1.08;letter-spacing:-.045em;white-space:nowrap}
+  .r h1,.r h2.big{text-align:right}
+  .cta{background:var(--blue);color:#fff;border-radius:99px;height:44px;padding:0 26px;font-size:14px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap;transition:background .2s,transform .2s}
+  .cta:hover{background:#17396a;transform:translateY(-2px)}
+
+  .hint{position:absolute;left:28px;bottom:24px;font-size:12px;color:var(--muted);display:flex;gap:10px;align-items:center;transition:opacity .4s}
+  .hint i{width:1.5px;height:28px;background:linear-gradient(transparent,var(--ink));animation:drip 1.8s ease-in-out infinite}
+  @keyframes drip{0%,100%{transform:translateY(-4px);opacity:.3}50%{transform:translateY(4px);opacity:1}}
+
+  .after{padding:110px 6vw 40px;max-width:1280px;margin:0 auto}
+  .after>h2{font-size:clamp(30px,4.6vw,60px);font-weight:500;letter-spacing:-.04em;line-height:1.15;max-width:16ch}
+  .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:48px}
+  .card{border-radius:24px;padding:28px;background:linear-gradient(140deg,#eae6f2,#cbd5e8);min-height:260px;display:flex;flex-direction:column;justify-content:space-between;gap:30px;transition:transform .35s}
+  .card:hover{transform:translateY(-6px)}
+  .card:nth-child(2){background:linear-gradient(140deg,#d8dded,#b3c3da)}
+  .card:nth-child(3){background:linear-gradient(140deg,#1d3760,#0e1a33);color:#fff}
+  .card span{font-size:13px;opacity:.7}
+  .card h3{font-size:24px;font-weight:500;letter-spacing:-.02em;margin-bottom:8px}
+  .card p{font-size:14px;line-height:1.65;opacity:.75}
+  .reveal{opacity:0;transform:translateY(36px);transition:opacity .8s,transform .8s cubic-bezier(.2,.8,.2,1)}
+  .reveal.seen{opacity:1;transform:none}
+  .end{margin-top:110px;text-align:center}
+  .end h2{font-size:clamp(34px,6vw,84px);font-weight:500;letter-spacing:-.045em;line-height:1.12;margin-bottom:30px}
+  footer{margin-top:100px;border-top:1px solid #0e1a331a;padding-top:22px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+
+  dialog{border:0;padding:0;width:100vw;height:100vh;height:100dvh;max-width:none;max-height:none;background:linear-gradient(160deg,#27416b,#0e1a33);color:#fff}
+  dialog[open]{display:grid;place-items:center;animation:fade .4s}
+  @keyframes fade{from{opacity:0}}
+  .breath{text-align:center;display:grid;justify-items:center;gap:34px}
+  .orb{width:min(62vw,300px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle at 38% 32%,#fff,#a9bfe4 45%,#4c72ab 100%);box-shadow:0 0 90px #7fa3da88;transform:scale(.55)}
+  .breath strong{font-size:30px;font-weight:400}
+  .breath small{opacity:.65;font-size:13px}
+  .close{border:1px solid #ffffff55;border-radius:99px;padding:10px 26px;color:#fff}
+
+  @media (max-width:900px){.links{display:none}}
+  @media (max-width:760px),(max-height:520px){
+    :root{--frame:6px}
+    .frame{border-radius:20px}
+    nav{top:12px;left:18px;right:12px}
+    .logo{font-size:23px}
+    .side{display:none}
+    .stats{left:12px;right:12px;bottom:auto;top:66px;justify-content:space-between;padding:10px 18px}
+    .panel,.r .panel,.l .panel{left:0;right:0;flex-direction:column-reverse;align-items:stretch}
+    .l .panel>svg{transform:none}
+    .panel .act{padding:0 22px 20px}
+    .panel .txt,.l .panel .txt{padding:0 22px 16px;align-items:flex-start}
+    .panel .tag{align-self:flex-end;margin-bottom:20px}
+    h1,h2.big,.r h1,.r h2.big{font-size:clamp(32px,10.4vw,52px);text-align:left}
+    .cta{width:100%;justify-content:center}
+    .hint{display:none}
+    .cards{grid-template-columns:1fr}
+    .after{padding:80px 22px 32px}
+  }
+  @media (max-height:520px) and (min-width:761px){h1,h2.big,.r h1,.r h2.big{font-size:9vh}.tag{margin-bottom:10px}}
+  @media (prefers-reduced-motion:reduce){
+    html{scroll-behavior:auto}
+    .scene .in,.reveal{transition:none}
+    .hint i,.flow{animation:none}
+  }
+</style>
+</head>
+<body>
+
+<main>
+<div class="track" id="track">
+  <div class="stage">
+    <div class="frame" id="frame">
+      <canvas id="sea" aria-hidden="true"></canvas>
+
+      <nav aria-label="Chính">
+        <a class="logo" href="#">
+          <svg viewBox="0 0 26 26" fill="none" stroke="#0e1a33" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 10c3-4 7-4 10 0s7 4 10 0"/><path d="M3 17c3-4 7-4 10 0s7 4 10 0" opacity=".45"/></svg>
+          triều
+        </a>
+        <div class="links">
+          <button data-go="0">Phiên thở</button>
+          <button data-go="1">Âm biển</button>
+          <button data-go="2">Chuyện ngủ</button>
+        </div>
+        <div class="right">
+          <button class="pill" data-breathe>Thử ngay</button>
+          <button class="pill burger" id="burger" aria-label="Mở menu" aria-expanded="false"><i></i><i></i></button>
+        </div>
+      </nav>
+      <div class="menu" id="menu">
+        <button data-go="0">Phiên thở</button>
+        <button data-go="1">Âm biển</button>
+        <button data-go="2">Chuyện ngủ</button>
+        <a href="#more">Cách Triều hoạt động</a>
+      </div>
+
+      <!-- Cảnh 1: cá đuối -->
+      <section class="scene r on">
+        <div class="side">
+          <div class="in hit" style="--d:.15s">
+            <div class="media"><canvas class="water" data-hue="0"></canvas><button class="play" data-sound aria-label="Bật tiếng sóng">▶</button></div>
+          </div>
+          <p class="cap in" style="--d:.2s">Năm phút, vai thả lỏng</p>
+          <div class="glass in" style="--d:.28s"><h3>Nhịp bơi chậm</h3><p>Hít bốn nhịp, thở sáu nhịp. Đi theo đôi cánh, không cần đếm trong đầu.</p></div>
+        </div>
+        <div class="panel in" data-panel>
+          <svg aria-hidden="true"><path/></svg>
+          <div class="act"><button class="cta" data-breathe>Thở cùng Triều →</button></div>
+          <div class="txt"><span class="tag">Tập thở</span><h1>Để ngực nhẹ đi,<br>như đang lướt.</h1></div>
+        </div>
+      </section>
+
+      <!-- Cảnh 2: sứa -->
+      <section class="scene l">
+        <div class="side">
+          <div class="in hit" style="--d:.15s">
+            <div class="media"><canvas class="water" data-hue="1"></canvas><button class="play" data-sound aria-label="Bật tiếng sóng">▶</button></div>
+          </div>
+          <p class="cap in" style="--d:.2s">Đeo tai nghe, nghe thử</p>
+          <div class="glass in" style="--d:.28s"><h3>Một góc yên</h3><p>Sóng được tạo ngay trên máy bạn, không lặp lại y hệt, để tai không phải đoán đoạn tiếp theo.</p></div>
+        </div>
+        <div class="panel in" data-panel>
+          <svg aria-hidden="true"><path/></svg>
+          <div class="act"><button class="cta" data-sound data-label>Nghe tiếng sóng</button></div>
+          <div class="txt"><span class="tag">Âm thanh biển</span><h2 class="big">Vặn nhỏ ồn ào,<br>mở to đại dương.</h2></div>
+        </div>
+      </section>
+
+      <!-- Cảnh 3: hải quỳ -->
+      <section class="scene r">
+        <div class="side">
+          <div class="glass in" style="--d:.15s">
+            <p>● Nhịp tối nay</p>
+            <div class="row"><div><b>6</b><small>hơi thở / phút</small></div><svg viewBox="0 0 100 28" aria-hidden="true"><path class="flow" d="M0 14C12-4 28-4 40 14S68 32 80 14s14-12 20-8"/></svg></div>
+            <div class="row"><div><b>10</b><small>con sóng / phút</small></div><svg viewBox="0 0 100 28" aria-hidden="true"><path class="flow" d="M0 14q8-12 16 0t16 0 16 0 16 0 16 0 16 0"/></svg></div>
+          </div>
+          <div class="glass in" style="--d:.25s"><h3>Đêm mềm hơn</h3><p>Những câu chuyện ngắn đọc chậm dần, nhỏ dần, rồi tắt khi bạn đã ngủ.</p></div>
+        </div>
+        <div class="stats glass in" style="--d:.3s">
+          <div><b>5 phút</b><small>một phiên</small></div>
+          <div><b>4–6</b><small>nhịp hít – thở</small></div>
+          <div><b>0</b><small>quảng cáo</small></div>
+        </div>
+        <div class="panel in" data-panel>
+          <svg aria-hidden="true"><path/></svg>
+          <div class="act"><button class="cta" data-breathe>Chuẩn bị ngủ →</button></div>
+          <div class="txt"><span class="tag">Trước khi ngủ</span><h2 class="big">Khép ngày lại,<br>theo con nước.</h2></div>
+        </div>
+      </section>
+
+      <div class="hint" id="hint"><i></i>Cuộn để lặn sâu hơn</div>
+    </div>
+  </div>
+</div>
+
+<section class="after" id="more">
+  <h2 class="reveal">Không mục tiêu, không chuỗi ngày. Chỉ là thở.</h2>
+  <div class="cards">
+    <article class="card reveal"><span>01 — Chọn</span><div><h3>Một con vật bạn đồng hành</h3><p>Cá đuối cho lúc căng thẳng, sứa cho lúc cần tập trung, hải quỳ cho giờ đi ngủ.</p></div></article>
+    <article class="card reveal"><span>02 — Theo</span><div><h3>Nhịp của nó, không phải đồng hồ</h3><p>Vòng sáng nở ra thì hít vào, thu lại thì thở ra. Mắt có chỗ đậu, đầu bớt chạy.</p></div></article>
+    <article class="card reveal"><span>03 — Dừng</span><div><h3>Bất cứ lúc nào bạn muốn</h3><p>Không điểm số, không nhắc nhở dồn dập. Đóng lại là xong.</p></div></article>
+  </div>
+  <div class="end reveal">
+    <h2>Con sóng tiếp theo<br>đang tới.</h2>
+    <button class="cta" data-breathe>Thở một phút ngay</button>
+  </div>
+  <footer><span>© 2026 triều</span><span>Thương hiệu giả định — trang giới thiệu làm để trình diễn thiết kế.</span></footer>
+</section>
+</main>
+
+<dialog id="dlg" aria-label="Bài thở">
+  <div class="breath">
+    <div class="orb" id="orb"></div>
+    <div aria-live="polite"><strong id="phase">Hít vào</strong><br><small>Hít 4 giây · thở 6 giây</small></div>
+    <button class="close" id="close">Kết thúc</button>
+  </div>
+</dialog>
+
+<script>
+(() => {
+const $ = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
+const smooth = t => t * t * (3 - 2 * t);
+const frame = $('#frame'), canvas = $('#sea'), track = $('#track');
+const scenes = $$('.scene'), navBtns = $$('.links button'), hint = $('#hint');
+const small = () => matchMedia('(max-width:760px),(max-height:520px)').matches;
+
+/* ---------- Khối bậc thang: vẽ theo kích thước thật của chữ ---------- */
+function drawPanels() {
+  $$('[data-panel]').forEach(p => {
+    const W = p.offsetWidth, H = p.offsetHeight, r = 22;
+    const tag = $('.tag', p).offsetWidth;
+    let d;
+    if (small()) {
+      const y = 46, s = W - tag - 44;
+      d = `M0 ${y - r}Q0 ${y} ${r} ${y}H${s - r}Q${s} ${y} ${s} ${y - r}V${r}Q${s} 0 ${s + r} 0H${W - r}Q${W} 0 ${W} ${-r}V${H}H0Z`;
+    } else {
+      const y2 = $('.tag', p).offsetHeight + 16;
+      const s1 = $('.act', p).offsetWidth;
+      const s2 = Math.max(s1 + 2 * r, W - tag - 62);
+      const y1 = Math.max(y2 + 2 * r, H - 82);
+      d = `M${-r} ${H}Q0 ${H} 0 ${H - r}V${y1 + r}Q0 ${y1} ${r} ${y1}H${s1 - r}Q${s1} ${y1} ${s1} ${y1 - r}V${y2 + r}Q${s1} ${y2} ${s1 + r} ${y2}H${s2 - r}Q${s2} ${y2} ${s2} ${y2 - r}V${r}Q${s2} 0 ${s2 + r} 0H${W - r}Q${W} 0 ${W} ${-r}V${H}Z`;
+    }
+    $('path', p).setAttribute('d', d);
+  });
+}
+
+/* ---------- Sinh vật hạt (WebGL) ---------- */
+const gl = canvas.getContext('webgl', { antialias: false, premultipliedAlpha: true });
+const N = Math.min(innerWidth, innerHeight) < 700 ? 24000 : 70000;
+
+const rnd = (a = 0, b = 1) => a + Math.random() * (b - a);
+const gauss = () => (Math.random() + Math.random() + Math.random() - 1.5) / 1.5;
+const TAU = Math.PI * 2;
+
+/* mỗi hàm trả về [x, y, z, s (độ xa gốc — dùng cho chuyển động), sáng] */
+function manta() {
+  const k = Math.random();
+  if (k < .07) {                                   // đuôi
+    const s = Math.random();
+    return [gauss() * .02 * (1 - s), gauss() * .02, -.45 - s * 1.15, s, .25 + rnd() * .3];
+  }
+  if (k < .12) {                                   // hai vây đầu
+    const s = Math.random(), side = Math.random() < .5 ? -1 : 1;
+    return [side * (.17 + s * .03 - s * s * .07) + gauss() * .035 * (1 - s * .6), gauss() * .03, .42 + s * .28, 0, .45 + s * .55];
+  }
+  const u = (Math.random() < .5 ? -1 : 1) * Math.pow(Math.random(), 1.15), a = Math.abs(u);
+  const c = .98 * Math.pow(1 - a, 1.25) + .06;
+  let v = rnd(-1, 1), edge = Math.random() < .2;
+  if (edge) v = (v < 0 ? -1 : 1) * (1 - Math.abs(gauss()) * .07);
+  const z = -.5 * Math.pow(a, 1.7) + v * c * .5 + .03;
+  const th = .2 * Math.pow(1 - a, 2.2) * (1 - v * v) + .008;
+  const y = (Math.random() < .72 ? th : -th * .6) + gauss() * .012;
+  const rib = Math.pow(Math.abs(Math.sin(a * 17 + v * 1.6)), 10);
+  const bright = edge ? rnd(.7, 1) : clamp(a * .35 + rib * .55 + rnd(-.08, .2), 0, 1);
+  return [u * 1.6, y, z, 0, bright];
+}
+
+function jelly() {
+  const k = Math.random();
+  if (k < .55) {                                   // chuông
+    const rim = k < .09, rib = !rim && k < .2;
+    let th = rnd(0, TAU);
+    if (rib) th = Math.floor(rnd(0, 16)) / 16 * TAU + gauss() * .025;
+    const ph = rim ? 1.5 + gauss() * .05 : Math.acos(1 - Math.random() * .95);
+    const sc = 1 + .045 * Math.sin(th * 16) * Math.pow(Math.sin(Math.min(ph, 1.57)), 6);
+    const R = .82 * Math.sin(ph) * sc;
+    const y = .34 + .66 * Math.cos(ph) + gauss() * .01;
+    return [R * Math.cos(th), y, R * Math.sin(th), 0, rim ? rnd(.75, 1) : rib ? rnd(.55, .9) : rnd(0, .35) + (ph < .6 ? .2 : 0)];
+  }
+  if (k < .77) {                                   // tay miệng xếp nếp
+    const arm = Math.floor(rnd(0, 4)), s = Math.random(), a = arm / 4 * TAU + .4;
+    const w = gauss() * (.2 * (1 - s * .75));
+    const fold = Math.sin(s * 22 + arm) * .07;
+    const R = .08 + s * .16 + fold * .5;
+    return [Math.cos(a) * R - Math.sin(a) * w, .42 - s * 1.45, Math.sin(a) * R + Math.cos(a) * w + fold, s, Math.abs(w) > .09 ? rnd(.6, 1) : rnd(.1, .55)];
+  }
+  const t = Math.floor(rnd(0, 26)), a = t / 26 * TAU, s = Math.random();
+  const R = .8 - s * .25 + Math.sin(s * 9 + t) * .04;
+  return [Math.cos(a) * R + gauss() * .008, .36 - s * (1.2 + (t * 7 % 5) * .13), Math.sin(a) * R + gauss() * .008, s, rnd(.2, .9)];
+}
+
+function anemone() {
+  const k = Math.random();
+  if (k < .16) {                                   // thân
+    const h = Math.random(), th = rnd(0, TAU);
+    const R = .34 + .14 * Math.pow(Math.abs(h - .45) * 2, 2) + gauss() * .012;
+    const stripe = Math.pow(Math.abs(Math.sin(th * 11)), 8);
+    return [Math.cos(th) * R, -1.05 + h * .72, Math.sin(th) * R, 0, stripe * .6 + rnd(0, .2)];
+  }
+  const M = 120, i = Math.floor(rnd(0, M)), q = (i + .5) / M;
+  const az = i * 2.39996, el = .12 + Math.sqrt(q) * 1.45;
+  const L = .78 + ((i * 37) % 17) / 17 * .42, tip = Math.random() < .12;
+  const s = tip ? rnd(.95, 1) : Math.random();
+  const th = (tip ? .035 : .028 * (1 - s * .45));
+  const base = Math.sqrt(q) * .42;
+  const x = Math.cos(az) * (base + Math.sin(el) * L * s);
+  const z = Math.sin(az) * (base + Math.sin(el) * L * s);
+  const y = -.36 + Math.cos(el) * L * s - Math.pow(s, 2.4) * .34 * Math.sin(el) + Math.sin(s * 3.1) * .1;
+  return [x + gauss() * th, y + gauss() * th, z + gauss() * th, s, tip ? rnd(.85, 1) : s * .55 + rnd(0, .2)];
+}
+
+let prog, uni = {};
+if (gl) {
+  const vs = `
+  precision highp float;
+  attribute vec4 a0, a1, a2;
+  attribute vec3 br;
+  attribute vec4 seed;
+  uniform float uT, uScene, uIntro, uScale0, uScale1, uScale2, uDpr;
+  uniform vec2 uRes, uC0, uC1, uC2, uLook, uMouse;
+  varying float vB, vA;
+
+  mat3 rx(float a){float c=cos(a),s=sin(a);return mat3(1.,0.,0., 0.,c,-s, 0.,s,c);}
+  mat3 ry(float a){float c=cos(a),s=sin(a);return mat3(c,0.,-s, 0.,1.,0., s,0.,c);}
+  mat3 rz(float a){float c=cos(a),s=sin(a);return mat3(c,s,0., -s,c,0., 0.,0.,1.);}
+
+  vec3 shape0(){
+    vec3 p=a0.xyz; float a=abs(p.x);
+    p.y += sin(uT*1.5 - a*1.5 + p.z*.8) * pow(a,1.5) * .2;
+    p.x *= 1.0 - .03*sin(uT*1.5-1.0)*a;
+    p.x += sin(uT*2.0 - a0.w*4.0) * a0.w * .14;
+    p = rz(-.38) * (ry(uLook.x*.5 + sin(uT*.23)*.18) * (rx(1.02 + uLook.y*.3) * p));
+    p.y += sin(uT*1.5+1.6)*.05;
+    return p;
+  }
+  vec3 shape1(){
+    vec3 p=a1.xyz; float s=a1.w;
+    float pulse = sin(uT*1.7 - s*3.5);
+    p.xz *= 1.0 + .09*pulse*(1.0-s*.6);
+    p.y -= .045*pulse*step(s,.001)*length(p.xz);
+    p.x += sin(uT*1.3 - s*5.0 + p.z*3.0)*s*.14;
+    p.z += cos(uT*1.1 - s*4.0 + p.x*3.0)*s*.10;
+    p = rz(.14) * (ry(uT*.12 + uLook.x*.6) * (rx(.22 + uLook.y*.25) * p));
+    p.y += sin(uT*.85)*.07 + .12;
+    return p;
+  }
+  vec3 shape2(){
+    vec3 p=a2.xyz; float s=a2.w; float b=pow(s,1.6);
+    p.x += sin(uT*1.2 + p.y*2.0 + p.z*2.5)*b*.13;
+    p.z += cos(uT*.95 + p.x*2.5)*b*.11;
+    p.y += sin(uT*1.6 + seed.x*6.28)*b*.025;
+    p = ry(uT*.08 + uLook.x*.6) * (rx(.34 + uLook.y*.25) * p);
+    p.y += .16;
+    return p;
+  }
+
+  void main(){
+    float f = clamp(uScene,0.,2.);
+    float seg = step(1.0, f);
+    float t = f - seg;
+    float k = smoothstep(0.,1., clamp((t - seed.x*.3)/.7, 0., 1.));
+    vec3 A = seg < .5 ? shape0() : shape1();
+    vec3 B = seg < .5 ? shape1() : shape2();
+    vec3 p = mix(A,B,k);
+    float bA = seg < .5 ? br.x : br.y, bB = seg < .5 ? br.y : br.z;
+    vec2 c = mix(seg<.5?uC0:uC1, seg<.5?uC1:uC2, k);
+    float S = mix(seg<.5?uScale0:uScale1, seg<.5?uScale1:uScale2, k);
+
+    vec3 dir = seed.yzw*2.0 - 1.0;
+    float burst = sin(k*3.14159);
+    p += dir * burst * (.55 + .25*sin(uT+seed.x*9.));
+    p += .03*dir*sin(uT*.7 + seed.x*20.);
+    float loose = step(.965, seed.y);              /* bụi trôi quanh thân */
+    p += loose * dir * (.18 + .14*sin(uT*.4+seed.x*30.));
+    p += (1.0-uIntro) * dir * (1.2 + seed.x*1.4);
+
+    float persp = 4.0/(4.0 - p.z);
+    vec2 px = c + vec2(p.x,-p.y)*S*persp;
+    vec2 d = px - uMouse; float dist = length(d);
+    px += d/(dist+.001) * smoothstep(90.,0.,dist) * (18. + seed.x*22.);
+    gl_Position = vec4(px.x/uRes.x*2.-1., 1.-px.y/uRes.y*2., 0., 1.);
+
+    float depth = clamp(p.z*.5+.5, 0., 1.);
+    vB = mix(bA,bB,k);
+    vA = (.65 + .35*depth) * (1.0 - loose*.35) * smoothstep(0.,.6,uIntro);
+    gl_PointSize = uDpr * persp * (1.6 + seed.w*1.7 + step(.992,seed.z)*2.0) * clamp(S/240., .75, 1.4);
+  }`;
+  const fs = `
+  precision mediump float;
+  varying float vB, vA;
+  void main(){
+    float d = length(gl_PointCoord - .5);
+    float a = smoothstep(.5,.28,d) * vA;
+    vec3 deep=vec3(.05,.13,.30), mid=vec3(.22,.42,.70), foam=vec3(.97,.99,1.0);
+    vec3 col = vB < .5 ? mix(deep,mid,vB*2.) : mix(mid,foam,(vB-.5)*2.);
+    gl_FragColor = vec4(col*a, a);
+  }`;
+  const sh = (type, src) => {
+    const s = gl.createShader(type);
+    gl.shaderSource(s, src); gl.compileShader(s);
+    if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) console.error(gl.getShaderInfoLog(s));
+    return s;
+  };
+  prog = gl.createProgram();
+  gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs));
+  gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs));
+  gl.linkProgram(prog);
+  if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) console.error(gl.getProgramInfoLog(prog));
+  gl.useProgram(prog);
+
+  const A = [new Float32Array(N * 4), new Float32Array(N * 4), new Float32Array(N * 4)];
+  const br = new Float32Array(N * 3), seed = new Float32Array(N * 4);
+  [manta, jelly, anemone].forEach((gen, j) => {
+    for (let i = 0; i < N; i++) {
+      const [x, y, z, s, b] = gen();
+      A[j].set([x, y, z, s], i * 4);
+      br[i * 3 + j] = b;
+    }
+  });
+  for (let i = 0; i < seed.length; i++) seed[i] = Math.random();
+  const attr = (name, data, size) => {
+    const b = gl.createBuffer(), loc = gl.getAttribLocation(prog, name);
+    gl.bindBuffer(gl.ARRAY_BUFFER, b);
+    gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    gl.enableVertexAttribArray(loc);
+    gl.vertexAttribPointer(loc, size, gl.FLOAT, false, 0, 0);
+  };
+  A.forEach((d, j) => attr('a' + j, d, 4));
+  attr('br', br, 3); attr('seed', seed, 4);
+  ['uT','uScene','uIntro','uScale0','uScale1','uScale2','uDpr','uRes','uC0','uC1','uC2','uLook','uMouse']
+    .forEach(n => uni[n] = gl.getUniformLocation(prog, n));
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+}
+
+function layout() {
+  const W = frame.clientWidth, H = frame.clientHeight, dpr = Math.min(devicePixelRatio || 1, 2);
+  canvas.width = W * dpr; canvas.height = H * dpr;
+  drawPanels();
+  if (!gl) return;
+  gl.viewport(0, 0, canvas.width, canvas.height);
+  gl.uniform2f(uni.uRes, W, H);
+  gl.uniform1f(uni.uDpr, dpr);
+  let pos;
+  if (small()) {
+    /* đặt sinh vật vào khoảng trống giữa thanh menu và khối chữ */
+    pos = scenes.map((s, i) => {
+      const top = i === 2 ? 130 : 66;
+      const bottom = H - $('[data-panel]', s).offsetHeight + 20;
+      const free = Math.max(120, bottom - top);
+      return [W / 2, top + free / 2, Math.min(W / [3.45, 2.35, 2.75][i], free / [2.2, 2.4, 2.1][i])];
+    });
+  } else {
+    const wide = Math.min(W - 300, W * .72);       // chừa cột thẻ bên
+    const S = Math.min(H * .29, wide * .25);
+    pos = [
+      [Math.max(W * .34, S * 1.6), H * .40, S],
+      [Math.min(W * .66, W - S * 1.1), H * .42, S * 1.05],
+      [Math.max(W * .34, S * 1.4), H * .46, S * 1.12]
+    ];
+  }
+  pos.forEach(([x, y, s], i) => { gl.uniform2f(uni['uC' + i], x, y); gl.uniform1f(uni['uScale' + i], s); });
+}
+
+/* ---------- Cuộn → cảnh ---------- */
+let target = 0, current = 0, active = 0;
+const span = () => (track.offsetHeight - innerHeight) / 2;
+function onScroll() {
+  const raw = clamp((scrollY - track.offsetTop) / span(), 0, 2);
+  const i = Math.min(1, Math.floor(raw));
+  target = i + smooth(clamp((raw - i - .2) / .6, 0, 1));
+  const now = Math.round(target);
+  if (now !== active) {
+    scenes[active].classList.remove('on');
+    scenes[now].classList.add('on');
+    active = now;
+  }
+  navBtns.forEach((b, j) => b.classList.toggle('cur', j === active));
+  hint.style.opacity = raw < .15 ? 1 : 0;
+}
+addEventListener('scroll', onScroll, { passive: true });
+$$('[data-go]').forEach(b => b.onclick = () => {
+  scrollTo({ top: track.offsetTop + span() * +b.dataset.go });
+  closeMenu();
+});
+
+const burger = $('#burger'), menu = $('#menu');
+function closeMenu() { menu.classList.remove('open'); burger.setAttribute('aria-expanded', false); }
+burger.onclick = e => { e.stopPropagation(); burger.setAttribute('aria-expanded', menu.classList.toggle('open')); };
+addEventListener('click', e => { if (!menu.contains(e.target)) closeMenu(); });
+menu.addEventListener('click', e => { if (e.target.tagName === 'A') closeMenu(); });
+
+/* ---------- Con trỏ ---------- */
+const mouse = { x: -999, y: -999 }, look = { x: 0, y: 0, tx: 0, ty: 0 };
+frame.addEventListener('pointermove', e => {
+  const r = frame.getBoundingClientRect();
+  mouse.x = e.clientX - r.left; mouse.y = e.clientY - r.top;
+  look.tx = mouse.x / r.width - .5; look.ty = mouse.y / r.height - .5;
+});
+const leave = () => { mouse.x = mouse.y = -999; look.tx = look.ty = 0; };
+frame.addEventListener('pointerleave', leave);
+frame.addEventListener('pointercancel', leave);
+frame.addEventListener('pointerup', e => { if (e.pointerType !== 'mouse') leave(); });
+
+/* ---------- Ảnh mặt nước tự vẽ ---------- */
+const waters = $$('.water').map(c => ({ c, x: c.getContext('2d'), hue: +c.dataset.hue }));
+function drawWater({ c, x, hue }, t) {
+  const W = c.width = 512, H = c.height = 284;
+  const g = x.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, hue ? '#1b2b52' : '#f1d9dd');
+  g.addColorStop(.45, hue ? '#4b6597' : '#a9bbda');
+  g.addColorStop(1, '#10294f');
+  x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.fillStyle = hue ? '#eef2ff' : '#fff6ee';
+  x.beginPath(); x.arc(hue ? 120 : 360, 62, hue ? 24 : 34, 0, TAU); x.fill();
+  for (let i = 0; i < 9; i++) {
+    const y = 122 + i * i * 2.2 + i * 4;
+    x.beginPath(); x.moveTo(0, H);
+    for (let px = 0; px <= W; px += 8)
+      x.lineTo(px, y + Math.sin(px * (.035 - i * .0025) + t * (.6 + i * .12) + i * 2) * (2 + i * 1.4));
+    x.lineTo(W, H);
+    x.fillStyle = `rgba(${18 + (8 - i) * 9},${44 + (8 - i) * 12},${86 + (8 - i) * 14},.78)`;
+    x.fill();
+    x.strokeStyle = 'rgba(255,255,255,.22)'; x.stroke();
+  }
+}
+
+/* ---------- Tiếng sóng tổng hợp ---------- */
+let audio, master, playing = false;
+function makeSea() {
+  audio = new (window.AudioContext || window.webkitAudioContext)();
+  const len = audio.sampleRate * 6, buf = audio.createBuffer(1, len, audio.sampleRate);
+  const d = buf.getChannelData(0);
+  let last = 0;
+  for (let i = 0; i < len; i++) { last = (last + .02 * (Math.random() * 2 - 1)) / 1.02; d[i] = last * 3.2; }
+  master = audio.createGain(); master.gain.value = 0; master.connect(audio.destination);
+  [[420, .09, .5], [1100, .13, .22]].forEach(([freq, rate, vol]) => {
+    const src = audio.createBufferSource(); src.buffer = buf; src.loop = true;
+    const lp = audio.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = freq;
+    const g = audio.createGain(); g.gain.value = vol;
+    const lfo = audio.createOscillator(); lfo.frequency.value = rate;
+    const depth = audio.createGain(); depth.gain.value = vol * .8;
+    const sweep = audio.createGain(); sweep.gain.value = freq * .6;
+    lfo.connect(depth).connect(g.gain); lfo.connect(sweep).connect(lp.frequency);
+    src.connect(lp).connect(g).connect(master);
+    src.start(0, Math.random() * 6); lfo.start();
+  });
+}
+function toggleSound() {
+  if (!audio) makeSea();
+  playing = !playing;
+  audio.resume();
+  master.gain.setTargetAtTime(playing ? .9 : 0, audio.currentTime, .4);
+  $$('[data-sound]').forEach(b => {
+    if ('label' in b.dataset) b.textContent = playing ? 'Tắt tiếng sóng' : 'Nghe tiếng sóng';
+    else { b.textContent = playing ? '❚❚' : '▶'; b.setAttribute('aria-label', playing ? 'Tắt tiếng sóng' : 'Bật tiếng sóng'); }
+  });
+  drawPanels();
+}
+$$('[data-sound]').forEach(b => b.onclick = toggleSound);
+
+/* ---------- Bài thở ---------- */
+const dlg = $('#dlg'), orb = $('#orb'), phase = $('#phase');
+let timer, anim;
+function breathe(inhale) {
+  phase.textContent = inhale ? 'Hít vào' : 'Thở ra';
+  const ms = inhale ? 4000 : 6000;
+  anim = orb.animate([{ transform: `scale(${inhale ? .55 : 1})` }, { transform: `scale(${inhale ? 1 : .55})` }],
+    { duration: ms, easing: 'ease-in-out', fill: 'forwards' });
+  timer = setTimeout(() => breathe(!inhale), ms);
+}
+$$('[data-breathe]').forEach(b => b.onclick = () => { closeMenu(); dlg.showModal(); breathe(true); });
+$('#close').onclick = () => dlg.close();
+dlg.addEventListener('close', () => { clearTimeout(timer); anim && anim.cancel(); });
+
+/* ---------- Hiện dần khi cuộn ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('seen'); io.unobserve(e.target); }
+}), { threshold: .15 });
+$$('.reveal').forEach(el => io.observe(el));
+
+/* ---------- Vòng lặp ---------- */
+let visible = true;
+new IntersectionObserver(es => visible = es[0].isIntersecting).observe(frame);
+const t0 = performance.now();
+let prev = t0;
+function loop(now) {
+  requestAnimationFrame(loop);
+  const dt = Math.min(.05, (now - prev) / 1000); prev = now;
+  if (!visible) return;
+  const el = (now - t0) / 1000, t = still ? 0 : el;
+  current += (target - current) * (still ? 1 : 1 - Math.exp(-dt * 5));
+  look.x += (look.tx - look.x) * .05; look.y += (look.ty - look.y) * .05;
+  if (gl) {
+    gl.clear(gl.COLOR_BUFFER_BIT);
+    gl.uniform1f(uni.uT, t);
+    gl.uniform1f(uni.uScene, current);
+    gl.uniform1f(uni.uIntro, still ? 1 : 1 - Math.pow(1 - clamp(el / 2.4, 0, 1), 3));
+    gl.uniform2f(uni.uLook, look.x, look.y);
+    gl.uniform2f(uni.uMouse, mouse.x, mouse.y);
+    gl.drawArrays(gl.POINTS, 0, N);
+  }
+  if (!small()) waters.forEach(w => drawWater(w, t));
+}
+
+addEventListener('resize', () => { layout(); onScroll(); });
+document.fonts && document.fonts.ready.then(layout);
+layout(); onScroll(); requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>
